@@ -14,62 +14,41 @@ const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const User = require('./models/user');
 const helmet = require('helmet');
-const MongoDBStore = require("connect-mongo").default;
+const MongoStore = require('connect-mongo');
 
+// Routes
 const userRoutes = require('./routes/users');
 const campgroundRoutes = require('./routes/campgrounds');
 const reviewRoutes = require('./routes/reviews');
-// Debug environment variables
+
+// ==== DEBUG ENVIRONMENT ====
 console.log('====== ENVIRONMENT CHECK ======');
 console.log('NODE_ENV:', process.env.NODE_ENV);
 console.log('DB_URL exists:', !!process.env.DB_URL);
-console.log('DB_URL length:', process.env.DB_URL ? process.env.DB_URL.length : 0);
 console.log('CLOUDINARY_CLOUD_NAME exists:', !!process.env.CLOUDINARY_CLOUD_NAME);
 console.log('===============================');
 
-// Konekcija na bazu
+// ==== MONGODB CONNECTION ====
 const dbUrl = process.env.DB_URL || 'mongodb://localhost:27017/yelp-camp';
-
-if (!process.env.DB_URL) {
-    console.error('ERROR: DB_URL environment variable is not set!');
-    console.error('Falling back to localhost - this will fail on Render!');
-}
-
-console.log('Attempting to connect to database...');
-console.log('Using connection string starting with:', dbUrl.substring(0, 20) + '...');
+console.log('Attempting to connect to MongoDB at:', dbUrl);
 
 mongoose.connect(dbUrl)
-    .then(() => console.log('✅ Database connected successfully!'))
-    .catch(err => {
-        console.error('❌ Database connection error:', err.message);
-        process.exit(1); // Zaustavi aplikaciju ako ne može da se poveže
-    });
+    .then(() => console.log('Database connected'))
+    .catch(err => console.error('Database connection error:', err));
 
-const app = express();
-
-// EJS setup
-app.engine('ejs', ejsMate);
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
-// Middleware
-app.use(express.urlencoded({ extended: true }));
-app.use(methodOverride('_method'));
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Session store
-const store = MongoDBStore.create({
+// ==== SESSION STORE ====
+const store = MongoStore.default.create({
     mongoUrl: dbUrl,
     crypto: {
         secret: process.env.SECRET || 'thisshouldbeabettersecret'
     },
-    touchAfter: 24 * 60 * 60
+    touchAfter: 24 * 60 * 60 // 24h
 });
 
 store.on('error', e => console.log('SESSION STORE ERROR', e));
 
 const sessionConfig = {
-    store: store,
+    store,
     name: 'session',
     secret: process.env.SECRET || 'thisshouldbeabettersecret',
     resave: false,
@@ -78,13 +57,24 @@ const sessionConfig = {
         httpOnly: true,
         expires: Date.now() + 1000 * 60 * 60 * 24 * 7,
         maxAge: 1000 * 60 * 60 * 24 * 7
-    },
+    }
 };
+
+// ==== EXPRESS APP SETUP ====
+const app = express();
+
+app.engine('ejs', ejsMate);
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(express.urlencoded({ extended: true }));
+app.use(methodOverride('_method'));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(session(sessionConfig));
 app.use(flash());
 app.use(helmet());
 
-// CSP setup za Cloudinary i MapTiler
+// ==== CSP FOR CLOUDINARY & MAPTILER ====
 const scriptSrcUrls = [
     "https://stackpath.bootstrapcdn.com/",
     "https://kit.fontawesome.com/",
@@ -100,9 +90,7 @@ const styleSrcUrls = [
     "https://cdn.jsdelivr.net",
     "https://cdn.maptiler.com/"
 ];
-const connectSrcUrls = [
-    "https://api.maptiler.com/"
-];
+const connectSrcUrls = ["https://api.maptiler.com/"];
 const fontSrcUrls = [];
 
 app.use(
@@ -110,7 +98,7 @@ app.use(
         directives: {
             defaultSrc: [],
             connectSrc: ["'self'", ...connectSrcUrls],
-            scriptSrc: ["'unsafe-inline'", "'self'", ...scriptSrcUrls],
+            scriptSrc: ["'self'", "'unsafe-inline'", ...scriptSrcUrls],
             styleSrc: ["'self'", "'unsafe-inline'", ...styleSrcUrls],
             workerSrc: ["'self'", "blob:"],
             objectSrc: [],
@@ -126,14 +114,14 @@ app.use(
     })
 );
 
-// Passport setup
+// ==== PASSPORT AUTH ====
 app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
-// Flash & currentUser middleware
+// ==== FLASH & CURRENT USER MIDDLEWARE ====
 app.use((req, res, next) => {
     res.locals.currentUser = req.user;
     res.locals.success = req.flash('success');
@@ -141,25 +129,25 @@ app.use((req, res, next) => {
     next();
 });
 
-// Routes
+// ==== ROUTES ====
 app.get('/', (req, res) => res.render('home'));
 app.use('/', userRoutes);
 app.use('/campgrounds', campgroundRoutes);
 app.use('/campgrounds/:id/reviews', reviewRoutes);
 
-// 404 handler
+// ==== 404 HANDLER ====
 app.all('*', (req, res, next) => {
     next(new ExpressError('Page Not Found', 404));
 });
 
-// Error handler
+// ==== ERROR HANDLER ====
 app.use((err, req, res, next) => {
     const { statusCode = 500 } = err;
     if (!err.message) err.message = 'Oh no, something went wrong!';
     res.status(statusCode).render('error', { err });
 });
 
-// PORT
+// ==== START SERVER ====
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
     console.log(`Server running on port ${port}`);
