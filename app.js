@@ -39,14 +39,11 @@ console.log('Attempting to connect to database...');
 console.log('Using connection string starting with:', dbUrl.substring(0, 20) + '...');
 
 mongoose.connect(dbUrl)
-    .then(() => console.log('Database connected'))
-    .catch(err => console.error('Database connection error:', err));
-
-.then(() => console.log('✅ Database connected successfully!'))
-.catch(err => {
-    console.error('❌ Database connection error:', err.message);
-    process.exit(1); // Zaustavi aplikaciju ako ne može da se poveže
-});
+    .then(() => console.log('✅ Database connected successfully!'))
+    .catch(err => {
+        console.error('❌ Database connection error:', err.message);
+        process.exit(1); // Zaustavi aplikaciju ako ne može da se poveže
+    });
 
 const app = express();
 
@@ -61,7 +58,7 @@ app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Session store
-const store = new MongoDBStore({
+const store = MongoDBStore.create({
     mongoUrl: dbUrl,
     crypto: {
         secret: process.env.SECRET || 'thisshouldbeabettersecret'
