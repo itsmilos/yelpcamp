@@ -38,10 +38,10 @@ if (!process.env.DB_URL) {
 console.log('Attempting to connect to database...');
 console.log('Using connection string starting with:', dbUrl.substring(0, 20) + '...');
 
-mongoose.connect(dbUrl, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-})
+mongoose.connect(dbUrl)
+    .then(() => console.log('Database connected'))
+    .catch(err => console.error('Database connection error:', err));
+
 .then(() => console.log('✅ Database connected successfully!'))
 .catch(err => {
     console.error('❌ Database connection error:', err.message);
