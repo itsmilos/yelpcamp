@@ -19,15 +19,34 @@ const MongoDBStore = require("connect-mongo").default;
 const userRoutes = require('./routes/users');
 const campgroundRoutes = require('./routes/campgrounds');
 const reviewRoutes = require('./routes/reviews');
+// Debug environment variables
+console.log('====== ENVIRONMENT CHECK ======');
+console.log('NODE_ENV:', process.env.NODE_ENV);
+console.log('DB_URL exists:', !!process.env.DB_URL);
+console.log('DB_URL length:', process.env.DB_URL ? process.env.DB_URL.length : 0);
+console.log('CLOUDINARY_CLOUD_NAME exists:', !!process.env.CLOUDINARY_CLOUD_NAME);
+console.log('===============================');
 
 // Konekcija na bazu
-const dbUrl = process.env.DB_URL; // Atlas URL iz env
+const dbUrl = process.env.DB_URL || 'mongodb://localhost:27017/yelp-camp';
+
+if (!process.env.DB_URL) {
+    console.error('ERROR: DB_URL environment variable is not set!');
+    console.error('Falling back to localhost - this will fail on Render!');
+}
+
+console.log('Attempting to connect to database...');
+console.log('Using connection string starting with:', dbUrl.substring(0, 20) + '...');
+
 mongoose.connect(dbUrl, {
     useNewUrlParser: true,
     useUnifiedTopology: true
 })
-.then(() => console.log('Database connected'))
-.catch(err => console.log('Database connection error:', err));
+.then(() => console.log('✅ Database connected successfully!'))
+.catch(err => {
+    console.error('❌ Database connection error:', err.message);
+    process.exit(1); // Zaustavi aplikaciju ako ne može da se poveže
+});
 
 const app = express();
 
