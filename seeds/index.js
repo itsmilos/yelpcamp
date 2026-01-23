@@ -25,7 +25,7 @@ const seedDB = async () => {
         console.log('Creating seed user...');
         seedUser = new User({
             email: 'skem@yelpcamp.com',
-            username: 'skem'
+            username: 'skemac'
         });
         await User.register(seedUser, '12345');
         console.log('Seed user created!');
