@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const cities = require('./cities');
 const { places, descriptors } = require('./seedHelpers');
 const Campground = require('../models/campground');
+const User = require('../models/user');
 
 const dbUrl = process.env.DB_URL || 'mongodb://localhost:27017/yelp-camp';
 
@@ -15,11 +16,50 @@ const sample = array => array[Math.floor(Math.random() * array.length)];
 
 const seedDB = async () => {
     await Campground.deleteMany({});
+    
+    // Lista seed korisnika
+    const seedUsers = [
+        { username: 'SKEM', email: 'skem@yelpcamp.com' },
+        { username: 'TravellerMike', email: 'mike@yelpcamp.com' },
+        { username: 'NatureLover', email: 'nature@yelpcamp.com' },
+        { username: 'CampingQueen', email: 'queen@yelpcamp.com' },
+        { username: 'AdventureSeeker', email: 'adventure@yelpcamp.com' }
+    ];
+    
+    // Napravi ili pronađi sve seed korisnike
+    const userIds = [];
+    
+    for (let userData of seedUsers) {
+        let user = await User.findOne({ email: userData.email });
+        
+        if (!user) {
+            console.log(`Creating user: ${userData.username}`);
+            user = new User({
+                email: userData.email,
+                username: userData.username
+            });
+            try {
+                await User.register(user, 'password123');
+            } catch (err) {
+                console.log(`User ${userData.username} already exists, finding...`);
+                user = await User.findOne({ username: userData.username });
+            }
+        }
+        userIds.push(user._id);
+    }
+    
+    console.log(`Created/found ${userIds.length} users`);
+    console.log('Seeding campgrounds...');
+    
     for (let i = 0; i < 50; i++) {
         const random1000 = Math.floor(Math.random() * 1000);
         const price = Math.floor(Math.random() * 20) + 10;
+        
+        // Random korisnik za svaki campground
+        const randomAuthor = sample(userIds);
+        
         const camp = new Campground({
-            author: 'SKEM',
+            author: randomAuthor, // ← Random autor!
             location: `${cities[random1000].city}, ${cities[random1000].state}`,
             geometry: {
                 type: "Point",
@@ -50,4 +90,3 @@ seedDB().then(() => {
     console.log('Seeding finished!');
     mongoose.connection.close();
 });
-
