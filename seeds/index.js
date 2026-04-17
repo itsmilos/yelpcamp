@@ -16,7 +16,7 @@ const sample = array => array[Math.floor(Math.random() * array.length)];
 
 const seedDB = async () => {
     await Campground.deleteMany({});
-    
+
     // Lista seed korisnika
     const seedUsers = [
         { username: 'SKEM', email: 'skem@yelpcamp.com' },
@@ -25,13 +25,13 @@ const seedDB = async () => {
         { username: 'CampingQueen', email: 'queen@yelpcamp.com' },
         { username: 'AdventureSeeker', email: 'adventure@yelpcamp.com' }
     ];
-    
+
     // Napravi ili pronađi sve seed korisnike
     const userIds = [];
-    
+
     for (let userData of seedUsers) {
         let user = await User.findOne({ email: userData.email });
-        
+
         if (!user) {
             console.log(`Creating user: ${userData.username}`);
             user = new User({
@@ -47,23 +47,19 @@ const seedDB = async () => {
         }
         userIds.push(user._id);
     }
-    
+
     console.log(`Created/found ${userIds.length} users`);
     console.log('Seeding campgrounds...');
-    
+
     for (let i = 0; i < 50; i++) {
         const random1000 = Math.floor(Math.random() * 1000);
         const price = Math.floor(Math.random() * 20) + 10;
-        
+
         // Random korisnik za svaki campground
         const randomAuthor = sample(userIds);
-        
+
         const camp = new Campground({
-<<<<<<< HEAD
             author: 'SKEM',
-=======
-            author: randomAuthor, // ← Random autor!
->>>>>>> 535d2f87be31a85bfbddbf5b4c0ea22f3ea3e8c3
             location: `${cities[random1000].city}, ${cities[random1000].state}`,
             geometry: {
                 type: "Point",
@@ -94,7 +90,3 @@ seedDB().then(() => {
     console.log('Seeding finished!');
     mongoose.connection.close();
 });
-<<<<<<< HEAD
-
-=======
->>>>>>> 535d2f87be31a85bfbddbf5b4c0ea22f3ea3e8c3
