@@ -138,18 +138,6 @@ app.use('/', userRoutes);
 app.use('/campgrounds', campgroundRoutes);
 app.use('/campgrounds/:id/reviews', reviewRoutes);
 
-// ==== 404 HANDLER ====
-app.all('*', (req, res, next) => {
-    next(new ExpressError('Page Not Found', 404));
-});
-
-// ==== ERROR HANDLER ====
-app.use((err, req, res, next) => {
-    const { statusCode = 500 } = err;
-    if (!err.message) err.message = 'Oh no, something went wrong!';
-    res.status(statusCode).render('error', { err });
-});
-
 // API rute - vrati JSON
 app.get('/api/campgrounds', catchAsync(async (req, res) => {
     const campgrounds = await Campground.find({});
@@ -163,6 +151,18 @@ app.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
     }).populate('author');
     res.json(campground);
 }))
+
+// ==== 404 HANDLER ====
+app.all('*', (req, res, next) => {
+    next(new ExpressError('Page Not Found', 404));
+});
+
+// ==== ERROR HANDLER ====
+app.use((err, req, res, next) => {
+    const { statusCode = 500 } = err;
+    if (!err.message) err.message = 'Oh no, something went wrong!';
+    res.status(statusCode).render('error', { err });
+});
 
 // ==== START SERVER ====
 const port = process.env.PORT || 3000;
