@@ -59,7 +59,7 @@ const seedDB = async () => {
         const randomAuthor = sample(userIds);
 
         const camp = new Campground({
-            author: 'SKEM',
+            author: randomAuthor,
             location: `${cities[random1000].city}, ${cities[random1000].state}`,
             geometry: {
                 type: "Point",
