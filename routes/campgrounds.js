@@ -10,6 +10,19 @@ const multer = require('multer');
 const { storage } = require('../cloudinary');
 const upload = multer({ storage });
 
+// API rute - vrati JSON
+router.get('/api/campgrounds', catchAsync(async (req, res) => {
+    const campgrounds = await Campground.find({});
+    res.json(campgrounds);
+}))
+
+router.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
+    const campground = await Campground.findById(req.params.id).populate({
+        path: 'reviews',
+        populate: { path: 'author' }
+    }).populate('author');
+    res.json(campground);
+}))
 
 router.route('/')
     .get(catchAsync(campgrounds.index))
