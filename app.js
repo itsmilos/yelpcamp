@@ -127,6 +127,8 @@ app.use(
     })
 );
 
+app.use(express.json());
+
 // ==== PASSPORT AUTH ====
 app.use(passport.initialize());
 app.use(passport.session());
@@ -154,8 +156,12 @@ app.get('/api/campgrounds', catchAsync(async (req, res) => {
     res.json(campgrounds);
 }))
 app.post('/api/campgrounds', catchAsync(async (req, res) => {
+    console.log("BODY:", req.body);
+
     const campground = new Campground(req.body);
+
     await campground.save();
+
     res.status(201).json(campground);
 }));
 
