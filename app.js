@@ -199,6 +199,15 @@ app.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
     res.json(campground);
 }))
 
+app.delete('/api/campgrounds/:id', async (req, res) => {
+    try {
+        await Campground.findByIdAndDelete(req.params.id);
+        res.json({ message: 'Campground deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+})
+
 // ==== 404 HANDLER ====
 app.all('*', (req, res, next) => {
     next(new ExpressError('Page Not Found', 404));
