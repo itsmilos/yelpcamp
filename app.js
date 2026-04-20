@@ -155,15 +155,23 @@ app.get('/api/campgrounds', catchAsync(async (req, res) => {
     const campgrounds = await Campground.find({});
     res.json(campgrounds);
 }))
-app.post('/api/campgrounds', catchAsync(async (req, res) => {
-    console.log("BODY:", req.body);
+app.post('/api/campgrounds', async (req, res) => {
+    try {
+        console.log("REQ BODY:", req.body);
 
-    const campground = new Campground(req.body);
+        const campground = new Campground(req.body);
+        await campground.save();
 
-    await campground.save();
+        res.status(201).json(campground);
 
-    res.status(201).json(campground);
-}));
+    } catch (err) {
+        console.error("POST ERROR:", err);
+        res.status(500).json({
+            message: err.message,
+            error: err
+        });
+    }
+});
 
 app.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
     const campground = await Campground.findById(req.params.id).populate({
