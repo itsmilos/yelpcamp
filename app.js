@@ -178,6 +178,18 @@ app.post('/api/campgrounds', async (req, res) => {
         });
     }
 });
+app.put('/api/campgrounds/:id', async (req, res) => {
+    try {
+        const campground = await Campground.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+        res.json(campground);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
 
 app.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
     const campground = await Campground.findById(req.params.id).populate({
