@@ -27,7 +27,6 @@ const CampgroundSchema = new Schema({
         },
         coordinates: {
             type: [Number],
-            required: true
         }
     },
     author: {
