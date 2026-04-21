@@ -182,6 +182,13 @@ async function isAuthor(req, res, next) {
 
 
 // API rute - vrati JSON
+app.get('/api/me', (req, res) => {
+    if (!req.user) {
+        return res.json({ user: null });
+    }
+    res.json({ user: req.user });
+});
+
 app.get('/api/campgrounds', catchAsync(async (req, res) => {
     const campgrounds = await Campground.find({});
     res.json(campgrounds);
