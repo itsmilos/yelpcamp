@@ -169,6 +169,10 @@ async function isAuthor(req, res, next) {
         return res.status(404).json({ message: 'Not found' });
     }
 
+    if (!req.user) {
+        return res.status(401).json({ message: 'Not logged in' });
+    }
+
     if (!camp.author.equals(req.user._id)) {
         return res.status(403).json({ message: 'Forbidden' });
     }
@@ -205,9 +209,11 @@ app.post('/api/campgrounds', isLoggedIn, async (req, res) => {
 });
 app.put('/api/campgrounds/:id', isLoggedIn, isAuthor, async (req, res) => {
     try {
+        const { title, description, price, location } = req.body;
+
         const campground = await Campground.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            { title, description, price, location },
             { new: true, runValidators: true }
         );
         res.json(campground);
@@ -246,7 +252,7 @@ app.use((err, req, res, next) => {
 });
 
 // ==== START SERVER ====
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 app.listen(port, () => {
     console.log(`Server running on port ${port}`);
 });
