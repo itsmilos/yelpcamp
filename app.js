@@ -155,19 +155,44 @@ app.use('/', userRoutes);
 app.use('/campgrounds', campgroundRoutes);
 app.use('/campgrounds/:id/reviews', reviewRoutes);
 
+function isLoggedIn(req, res, next) {
+    if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'You must be logged in.' });
+    }
+    next();
+}
+
+async function isAuthor(req, res, next) {
+    const camp = await Campground.findById(req.params.id);
+
+    if (!camp) {
+        return res.status(404).json({ message: 'Not found' });
+    }
+
+    if (!camp.author.equals(req.user._id)) {
+        return res.status(403).json({ message: 'Forbidden' });
+    }
+
+    next();
+}
+
+
 // API rute - vrati JSON
 app.get('/api/campgrounds', catchAsync(async (req, res) => {
     const campgrounds = await Campground.find({});
     res.json(campgrounds);
 }))
 
-app.post('/api/campgrounds', async (req, res) => {
+app.post('/api/campgrounds', isLoggedIn, async (req, res) => {
     try {
         console.log("REQ BODY:", req.body);
 
-        const campground = new Campground(req.body);
-        await campground.save();
+        const campground = new Campground({
+            ...req.body,
+            author: req.user._id
+        });
 
+        await campground.save();
         res.status(201).json(campground);
 
     } catch (err) {
@@ -178,7 +203,7 @@ app.post('/api/campgrounds', async (req, res) => {
         });
     }
 });
-app.put('/api/campgrounds/:id', async (req, res) => {
+app.put('/api/campgrounds/:id', isLoggedIn, isAuthor, async (req, res) => {
     try {
         const campground = await Campground.findByIdAndUpdate(
             req.params.id,
@@ -199,7 +224,7 @@ app.get('/api/campgrounds/:id', catchAsync(async (req, res) => {
     res.json(campground);
 }))
 
-app.delete('/api/campgrounds/:id', async (req, res) => {
+app.delete('/api/campgrounds/:id', isLoggedIn, isAuthor, async (req, res) => {
     try {
         await Campground.findByIdAndDelete(req.params.id);
         res.json({ message: 'Campground deleted' });
