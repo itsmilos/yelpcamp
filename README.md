@@ -35,18 +35,18 @@ Everything is server-rendered — routes hit Express controllers, which query Mo
 
 📁 Project structure
 
-models/                  # Mongoose schemas (Campground, Review, User)
-routes/                  # Express route definitions
-controllers/              # Route handler logic
+models/                 Mongoose schemas (Campground, Review, User)
+routes/                 Express route definitions
+controllers/             Route handler logic
 views/
-  campgrounds/            # Campground pages (index, show, new, edit)
-  partials/               # Navbar, footer, flash messages
-  layouts/                # Boilerplate layout
+  campgrounds/             Campground pages (index, show, new, edit)
+  partials/               Navbar, footer, flash messages
+  layouts/                Boilerplate layout
 public/
-  css/                    # Custom styles on top of Bootstrap
-  js/                      # Client-side scripts (validation, etc.)
-middleware.js             # Auth + validation checks
-app.js                    # App entry point
+  css/                     Custom styles on top of Bootstrap
+  js/                       Client-side scripts (validation, etc.)
+middleware.js              Auth + validation checks
+app.js                     App entry point
 
 👤 Author
 
