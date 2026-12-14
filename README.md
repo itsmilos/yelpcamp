@@ -1,6 +1,6 @@
 YelpCamp
 
-A campground review app from Colt Steele's Web Dev Bootcamp — browse campgrounds, leave reviews, and manage listings. Classic server-rendered Express app, no frontend framework needed.
+A campground review app from Colt Steele's Web Dev Bootcamp browse campgrounds, leave reviews, and manage listings. Classic server-rendered Express app, no frontend framework needed.
 
 Stack
 
@@ -30,7 +30,7 @@ Flash messages — feedback on actions (created, deleted, errors, etc.)
 
 How it works
 
-Everything is server-rendered — routes hit Express controllers, which query MongoDB through Mongoose and render EJS templates with the result. Partials keep the navbar, footer, and flash messages consistent across pages without repeating markup. Authorization middleware checks that a user owns a campground or review before letting them edit or delete it, redirecting with a flash message if they don't. Bootstrap handles the responsive layout and components (cards, forms, navbar) so the styling stays clean without writing a ton of custom CSS.
+Everything is server-rendered routes hit Express controllers, which query MongoDB through Mongoose and render EJS templates with the result. Partials keep the navbar, footer, and flash messages consistent across pages without repeating markup. Authorization middleware checks that a user owns a campground or review before letting them edit or delete it, redirecting with a flash message if they don't. Bootstrap handles the responsive layout and components (cards, forms, navbar) so the styling stays clean without writing a ton of custom CSS.
 
 Project structure
 
