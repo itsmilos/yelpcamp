@@ -21,11 +21,11 @@ You'll need a .env with your MongoDB URI (and any API keys for maps/image upload
 
 Features
 
-Browse campgrounds — full list with details for each spot
-Leave reviews — rate and comment on campgrounds
-CRUD — create, edit, and delete campground listings
-Auth — users sign up, log in, and can only edit/delete their own listings and reviews
-Flash messages — feedback on actions (created, deleted, errors, etc.)
+Browse campgrounds - full list with details for each spot
+Leave reviews - rate and comment on campgrounds
+CRUD - create, edit, and delete campground listings
+Auth - users sign up, log in, and can only edit/delete their own listings and reviews
+Flash messages - feedback on actions (created, deleted, errors, etc.)
 
 
 How it works
